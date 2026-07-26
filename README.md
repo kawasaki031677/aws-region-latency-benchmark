@@ -1,96 +1,95 @@
 # AWS Region Latency Benchmark
 
-AWSの各リージョンにおけるHTTPレイテンシーを比較検証するためのTerraformプロジェクトです。  
-各リージョンにALB (Application Load Balancer) とCloudFrontディストリビューションをデプロイし、  
-レイテンシーを測定するスクリプトを提供します。
+A Terraform project for comparing HTTP latency across AWS regions.
+It deploys an ALB (Application Load Balancer) and CloudFront distribution in each region,
+and provides a script to measure latency.
 
-## 機能
+## Features
 
-- 複数のAWSリージョン（東京、大阪、シンガポール、バージニア、サンパウロ）へのインフラデプロイ
-- ALBとCloudFrontを使用したシンプルなHTTPエンドポイント
-- レイテンシー測定スクリプト（20回の測定で平均/最小/最大時間を算出）
+- Infrastructure deployment across multiple AWS regions (Tokyo, Osaka, Singapore, Virginia, São Paulo)
+- Simple HTTP endpoints using ALB and CloudFront
+- Latency measurement script (calculates average/min/max time over 20 measurements)
 
-## 前提条件
+## Prerequisites
 
-- AWS CLIがインストールされ、適切なクレデンシャルが設定されていること
-- Terraform v1.15.1以上がインストールされていること
-- Bash環境（スクリプト実行用）
+- AWS CLI installed with appropriate credentials configured
+- Terraform v1.15.1 or higher installed
+- Bash environment (for running scripts)
 
-## インストールとセットアップ
+## Installation and Setup
 
-1. リポジトリをクローンします：
+1. Clone the repository:
    ```bash
    git clone https://github.com/your-username/aws-region-latency-benchmark.git
    cd aws-region-latency-benchmark
    ```
 
-2. S3バケットとDynamoDBテーブルを手動で作成します（Terraformバックエンド用）：
-   - S3バケット：terraform状態ファイルを保存
-   - DynamoDBテーブル：ロック用（プライマリキー: LockID）
+2. Manually create an S3 bucket and DynamoDB table (for Terraform backend):
+   - S3 bucket: stores Terraform state files
+   - DynamoDB table: for locking (primary key: LockID)
 
-3. `backend.tf` を編集して、作成したS3バケット名とDynamoDBテーブル名を記載します。
+3. Edit `backend.tf` with the names of the S3 bucket and DynamoDB table you created.
 
-4. Terraformを初期化します：
+4. Initialize Terraform:
    ```bash
    terraform init
    ```
 
-5. プランを確認します：
+5. Review the plan:
    ```bash
    terraform plan
    ```
 
-6. インフラをデプロイします：
+6. Deploy the infrastructure:
    ```bash
    terraform apply
    ```
 
-## 使用方法
+## Usage
 
-### インフラのデプロイ
+### Deploying Infrastructure
 
-上記のインストール手順に従ってデプロイしてください。  
-デプロイ完了後、`terraform output` でALBとCloudFrontのURLを確認できます。
+Follow the installation steps above to deploy.
+After deployment, run `terraform output` to view the ALB and CloudFront URLs.
 
-### レイテンシー測定
+### Measuring Latency
 
-デプロイされたURLに対してレイテンシーを測定します：
+Measure latency against a deployed URL:
 
 ```bash
-./script/measure_latency.sh <対象のURL>
+./script/measure_latency.sh <target URL>
 ```
 
-例：
+Example:
 ```bash
 ./script/measure_latency.sh http://your-alb-url
 ```
 
-スクリプトは20回のHTTPリクエストを実行し、平均/最小/最大のレスポンスタイム（ミリ秒）を表示します。
+The script sends 20 HTTP requests and displays the average/min/max response time in milliseconds.
 
-## ディレクトリ構成
+## Directory Structure
 
 ```
 /
-├── backend.tf              # Terraformバックエンド設定
-├── main.tf                 # メインのTerraform設定
-├── output.tf               # 出力定義
-├── providers.tf            # AWSプロバイダー設定
-├── variables.tf            # 変数定義
-├── README.md               # このファイル
-├── LICENSE                 # ライセンスファイル
+├── backend.tf              # Terraform backend configuration
+├── main.tf                 # Main Terraform configuration
+├── output.tf               # Output definitions
+├── providers.tf            # AWS provider configuration
+├── variables.tf            # Variable definitions
+├── README.md               # This file
+├── LICENSE                 # License file
 ├── modules/
-│   └── alb_fixed_response/ # ALBとCloudFrontモジュール
+│   └── alb_fixed_response/ # ALB and CloudFront module
 │       ├── main.tf
 │       ├── output.tf
 │       ├── variables.tf
 │       └── versions.tf
 └── script/
-    └── measure_latency.sh  # レイテンシー測定スクリプト
+    └── measure_latency.sh  # Latency measurement script
 ```
 
-## 注意事項
+## Notes
 
-- このプロジェクトは検証目的のみで使用してください。本番環境での使用は推奨しません。
-- AWSリソースのデプロイには料金が発生します。不要になったら `terraform destroy` で削除してください。
-- backend.tf のS3バケット名とDynamoDBテーブル名はデプロイ前に適切な名前に変更してください。
-
+- This project is intended for testing purposes only. Use in production environments is not recommended.
+- Deploying AWS resources will incur costs. Run `terraform destroy` to remove them when no longer needed.
+- Update the S3 bucket name and DynamoDB table name in `backend.tf` with appropriate names before deploying.
